@@ -22,7 +22,7 @@ SELECTED_ELEMENT=$($PSQL"SELECT atomic_number FROM elements WHERE symbol='$1'")
             $($PSQL"SELECT name FROM elements WHERE symbol='$1'")\
             Hydrogen has a melting point of\
             $($PSQL"SELECT melting_point_celsius FROM properties JOIN elements ON properties.atomic_number = elements.atomic_number WHERE elements.symbol='$1'") celsius and a boiling point of\
-            $($PSQL"SELECT boiling_point_celsius FROM properties JOIN elements ON properties.atomic_number = elements.atomic_number WHERE elements.symbol='$1'") celsius."
+            $($PSQL"SELECT boiling_point_celsius FROM properties JOIN elements ON properties.atomic_number = elements.atomic_number WHERE elements.symbol='$1'") celsius." | tr -s ' '
 
 # The element with atomic number 1 is Hydrogen (H).
 # It's a nonmetal, with a mass of 1.008 amu.

@@ -16,31 +16,47 @@ SELECTED_ELEMENT=$($PSQL"SELECT atomic_number FROM elements WHERE symbol='$1'")
   if [[ $SELECTED_ELEMENT ]]
   then
     echo -e "The element with atomic number $SELECTED_ELEMENT is\
-            $($PSQL"SELECT name FROM elements WHERE symbol='$1'") ($1). It's a\
+            $($PSQL"SELECT name FROM elements WHERE atomic_number=$SELECTED_ELEMENT") ($1). It's a\
             $($PSQL"SELECT type FROM types JOIN properties ON properties.type_id = types.type_id WHERE properties.atomic_number=$SELECTED_ELEMENT"), with a mass of\
-            $($PSQL"SELECT atomic_mass FROM properties JOIN elements ON properties.atomic_number = elements.atomic_number WHERE elements.symbol='$1'") amu.\
+            $($PSQL"SELECT atomic_mass FROM properties WHERE atomic_number=$SELECTED_ELEMENT") amu.\
             $($PSQL"SELECT name FROM elements WHERE symbol='$1'")\
-            Hydrogen has a melting point of\
-            $($PSQL"SELECT melting_point_celsius FROM properties JOIN elements ON properties.atomic_number = elements.atomic_number WHERE elements.symbol='$1'") celsius and a boiling point of\
-            $($PSQL"SELECT boiling_point_celsius FROM properties JOIN elements ON properties.atomic_number = elements.atomic_number WHERE elements.symbol='$1'") celsius." | tr -s ' '
+            has a melting point of\
+            $($PSQL"SELECT melting_point_celsius FROM properties WHERE atomic_number=$SELECTED_ELEMENT") celsius and a boiling point of\
+            $($PSQL"SELECT boiling_point_celsius FROM properties WHERE atomic_number=$SELECTED_ELEMENT") celsius." | tr -s ' '
 
 # The element with atomic number 1 is Hydrogen (H).
 # It's a nonmetal, with a mass of 1.008 amu.
 # Hydrogen has a melting point of -259.1 celsius and a boiling point of -252.9 celsius.
 
-
   else
 # if it isn't a symbol
-  SELECTED_ELEMENT=$($PSQL"SELECT * FROM elements WHERE name='$1'")
-  echo $SELECTED_ELEMENT
+  SELECTED_ELEMENT=$($PSQL"SELECT atomic_number FROM elements WHERE name='$1'")
+  if [[ $SELECTED_ELEMENT ]]
+  then
+    echo -e "The element with atomic number $SELECTED_ELEMENT is\
+            $1 ($($PSQL"SELECT symbol FROM elements WHERE name='$1'")). It's a\
+            $($PSQL"SELECT type FROM types JOIN properties ON properties.type_id = types.type_id WHERE properties.atomic_number=$SELECTED_ELEMENT"), with a mass of\
+            $($PSQL"SELECT atomic_mass FROM properties WHERE atomic_number=$SELECTED_ELEMENT") amu.\
+            $($PSQL"SELECT name FROM elements WHERE atomic_number=$SELECTED_ELEMENT")\
+            has a melting point of\
+            $($PSQL"SELECT melting_point_celsius FROM properties WHERE atomic_number=$SELECTED_ELEMENT") celsius and a boiling point of\
+            $($PSQL"SELECT boiling_point_celsius FROM properties WHERE atomic_number=$SELECTED_ELEMENT") celsius." | tr -s ' '
+  fi
   fi
 
 # this is a number
 else
-  SELECTED_ELEMENT=$($PSQL"SELECT * FROM elements WHERE atomic_number=$1")
-  if [[ $SELECTED_ELEMENT ]]
+  NAME=$($PSQL"SELECT name FROM elements WHERE atomic_number = $1")
+  SYMBOL=$($PSQL"SELECT symbol FROM elements WHERE atomic_number = $1")
+  if [[ $NAME ]]
   then
-    echo $SELECTED_ELEMENT
+    echo -e "The element with atomic number $1 is\
+            $NAME ($SYMBOL). It's a\
+            $($PSQL"SELECT type FROM types JOIN properties ON properties.type_id = types.type_id WHERE properties.atomic_number=$1"), with a mass of\
+            $($PSQL"SELECT atomic_mass FROM properties WHERE atomic_number = $1") amu.\
+            $NAME has a melting point of\
+            $($PSQL"SELECT melting_point_celsius FROM properties WHERE atomic_number = $1") celsius and a boiling point of\
+            $($PSQL"SELECT boiling_point_celsius FROM properties WHERE atomic_number = $1") celsius." | tr -s ' '
   # if number doesn't exist
   else
     echo I could not find that element in the database.
